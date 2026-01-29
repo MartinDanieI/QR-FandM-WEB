@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador QR - F&M WEB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Librería para estilos avanzados de QR -->
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#111827', // Fondo principal
+                            800: '#1f2937', // Paneles/Tarjetas
+                            700: '#374151', // Inputs
+                        },
+                        brand: {
+                            purple: '#8b5cf6', // Un morado equilibrado para modo oscuro
+                            darkPurple: '#7c3aed',
+                            glow: 'rgba(139, 92, 246, 0.5)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #111827; /* Dark 900 */
+            color: #e5e7eb;
+        }
+        /* Estilos personalizados para los inputs de color */
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 50%;
+            border: 2px solid #4b5563;
+        }
+        /* Patrón de fondo sutil para el área de preview */
+        .preview-container {
+            background-color: #1f2937;
+            background-image: radial-gradient(#374151 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        /* Scrollbar personalizado para modo oscuro */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-dark-800 shadow-lg border-b border-gray-700 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-brand-purple/20 p-2 rounded-lg">
+                        <i class="fa-solid fa-qrcode text-brand-purple text-2xl"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-white tracking-wide">F&M WEB</h1>
+                </div>
+                <div class="text-sm text-gray-400 hidden sm:block font-medium">
+                    Panel de Administración | Daniel
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Panel de Configuración (Izquierda) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Sección 1: Contenido -->
+                <div class="bg-dark-800 rounded-xl shadow-lg p-6 border border-gray-700">
+                    <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-link text-brand-purple"></i> Contenido
+                    </h2>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">URL del Sitio Web</label>
+                    <input type="text" id="urlInput" placeholder="https://ejemplo.com" 
+                           class="w-full rounded-lg bg-dark-700 border-gray-600 border p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-brand-purple focus:border-brand-purple transition shadow-sm"
+                           value="https://google.com">
+                </div>
+
+                <!-- Sección 2: Estilo y Forma -->
+                <div class="bg-dark-800 rounded-xl shadow-lg p-6 border border-gray-700">
+                    <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-shapes text-brand-purple"></i> Forma y Estilo
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <!-- Forma de los puntos -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Patrón (Puntos)</label>
+                            <select id="dotsType" class="w-full rounded-lg bg-dark-700 border-gray-600 border p-2.5 text-white focus:ring-brand-purple focus:border-brand-purple">
+                                <option value="square">Cuadrado (Clásico)</option>
+                                <option value="dots">Puntos</option>
+                                <option value="rounded" selected>Redondeado</option>
+                                <option value="extra-rounded">Extra Redondeado</option>
+                                <option value="classy">Elegante (Classy)</option>
+                                <option value="classy-rounded">Elegante Redondo</option>
+                            </select>
+                        </div>
+
+                        <!-- Forma de las esquinas -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Marcos (Esquinas)</label>
+                            <select id="cornersType" class="w-full rounded-lg bg-dark-700 border-gray-600 border p-2.5 text-white focus:ring-brand-purple focus:border-brand-purple">
+                                <option value="square">Cuadrado</option>
+                                <option value="dot">Punto</option>
+                                <option value="extra-rounded" selected>Extra Redondeado</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 3: Colores -->
+                <div class="bg-dark-800 rounded-xl shadow-lg p-6 border border-gray-700">
+                    <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-palette text-brand-purple"></i> Colores
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Color Principal -->
+                        <div class="flex items-center gap-3 p-3 border border-gray-600 rounded-lg hover:bg-dark-700 transition cursor-pointer group" onclick="document.getElementById('colorDots').click()">
+                            <input type="color" id="colorDots" value="#8b5cf6">
+                            <div>
+                                <p class="text-sm font-medium text-gray-200 group-hover:text-white">Color Principal</p>
+                                <p class="text-xs text-gray-400">Puntos y patrón</p>
+                            </div>
+                        </div>
+
+                        <!-- Color Fondo -->
+                        <div class="flex items-center gap-3 p-3 border border-gray-600 rounded-lg hover:bg-dark-700 transition cursor-pointer group" onclick="document.getElementById('colorBg').click()">
+                            <input type="color" id="colorBg" value="#ffffff">
+                            <div>
+                                <p class="text-sm font-medium text-gray-200 group-hover:text-white">Fondo QR</p>
+                                <p class="text-xs text-gray-400">Color base</p>
+                            </div>
+                        </div>
+
+                        <!-- Color Marcos -->
+                        <div class="flex items-center gap-3 p-3 border border-gray-600 rounded-lg hover:bg-dark-700 transition cursor-pointer group" onclick="document.getElementById('colorCorners').click()">
+                            <input type="color" id="colorCorners" value="#8b5cf6">
+                            <div>
+                                <p class="text-sm font-medium text-gray-200 group-hover:text-white">Marcos</p>
+                                <p class="text-xs text-gray-400">Esquinas externas</p>
+                            </div>
+                        </div>
+
+                        <!-- Color Centro Marcos -->
+                        <div class="flex items-center gap-3 p-3 border border-gray-600 rounded-lg hover:bg-dark-700 transition cursor-pointer group" onclick="document.getElementById('colorCornersDot').click()">
+                            <input type="color" id="colorCornersDot" value="#8b5cf6">
+                            <div>
+                                <p class="text-sm font-medium text-gray-200 group-hover:text-white">Centro Marcos</p>
+                                <p class="text-xs text-gray-400">Punto interno</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección 4: Logo -->
+                 <div class="bg-dark-800 rounded-xl shadow-lg p-6 border border-gray-700">
+                    <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-image text-brand-purple"></i> Logo (Opcional)
+                    </h2>
+                    <div class="flex items-center gap-4">
+                        <label class="flex-1 cursor-pointer group">
+                            <span class="sr-only">Elegir archivo</span>
+                            <input type="file" id="logoInput" accept="image/*" class="block w-full text-sm text-gray-400
+                                file:mr-4 file:py-2 file:px-4
+                                file:rounded-full file:border-0
+                                file:text-sm file:font-semibold
+                                file:bg-dark-700 file:text-brand-purple
+                                hover:file:bg-brand-purple hover:file:text-white
+                                file:transition-colors
+                            "/>
+                        </label>
+                        <button id="clearLogo" class="text-red-400 hover:text-red-300 text-sm font-medium hidden transition-colors">
+                            <i class="fa-solid fa-trash mr-1"></i> Quitar
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Previsualización (Derecha) -->
+            <div class="lg:col-span-5">
+                <div class="sticky top-24">
+                    <div class="bg-dark-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                        <div class="p-4 bg-dark-900 border-b border-gray-700 flex justify-between items-center">
+                            <h3 class="font-semibold text-gray-200">Vista Previa</h3>
+                            <span class="px-2 py-1 bg-brand-purple/20 text-brand-purple text-xs font-bold rounded uppercase border border-brand-purple/30">Live Preview</span>
+                        </div>
+                        
+                        <div class="p-8 flex justify-center items-center preview-container min-h-[350px]">
+                            <!-- Aquí se inyecta el QR -->
+                            <div id="canvas" class="bg-white p-4 shadow-2xl rounded-xl"></div>
+                        </div>
+
+                        <div class="p-6 bg-dark-900 border-t border-gray-700">
+                            <div class="grid grid-cols-2 gap-3 mb-4">
+                                <select id="fileFormat" class="rounded-lg bg-dark-700 border-gray-600 border text-white text-sm p-2 text-center focus:ring-brand-purple focus:border-brand-purple">
+                                    <option value="png">Formato PNG</option>
+                                    <option value="jpeg">Formato JPEG</option>
+                                    <option value="webp">Formato WEBP</option>
+                                </select>
+                                <button id="downloadBtn" class="bg-brand-purple hover:bg-brand-darkPurple text-white font-bold py-2 px-4 rounded-lg shadow-lg shadow-brand-purple/30 transition transform active:scale-95 flex justify-center items-center gap-2">
+                                    <i class="fa-solid fa-download"></i> Descargar
+                                </button>
+                            </div>
+                            <p class="text-xs text-center text-gray-500">Generado en alta resolución para F&M WEB</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark-800 border-t border-gray-700 mt-8 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-500 text-sm">
+            &copy; 2026 F&M WEB Tools. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <script>
+        // Inicialización de la librería qr-code-styling
+        let qrCode;
+        const defaultUrl = "https://google.com";
+        const defaultColor = "#8b5cf6"; // El morado F&M Web
+
+        // Configuración inicial
+        const options = {
+            width: 300,
+            height: 300,
+            type: "svg", 
+            data: defaultUrl,
+            image: "",
+            dotsOptions: {
+                color: defaultColor,
+                type: "rounded"
+            },
+            backgroundOptions: {
+                color: "#ffffff",
+            },
+            imageOptions: {
+                crossOrigin: "anonymous",
+                margin: 5
+            },
+            cornersSquareOptions: {
+                type: "extra-rounded",
+                color: defaultColor
+            },
+            cornersDotOptions: {
+                type: "",
+                color: defaultColor
+            }
+        };
+
+        // Elementos del DOM
+        const urlInput = document.getElementById("urlInput");
+        const dotsType = document.getElementById("dotsType");
+        const cornersType = document.getElementById("cornersType");
+        const colorDots = document.getElementById("colorDots");
+        const colorBg = document.getElementById("colorBg");
+        const colorCorners = document.getElementById("colorCorners");
+        const colorCornersDot = document.getElementById("colorCornersDot");
+        const logoInput = document.getElementById("logoInput");
+        const clearLogoBtn = document.getElementById("clearLogo");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const fileFormat = document.getElementById("fileFormat");
+
+        // Función principal de actualización
+        function updateQR() {
+            if (!qrCode) return;
+
+            const newOptions = {
+                data: urlInput.value || defaultUrl,
+                dotsOptions: {
+                    color: colorDots.value,
+                    type: dotsType.value
+                },
+                backgroundOptions: {
+                    color: colorBg.value,
+                },
+                cornersSquareOptions: {
+                    color: colorCorners.value,
+                    type: cornersType.value
+                },
+                cornersDotOptions: {
+                    color: colorCornersDot.value,
+                    type: cornersType.value === 'dot' ? 'dot' : undefined 
+                }
+            };
+            
+            qrCode.update(newOptions);
+        }
+
+        // Manejo de Logo
+        logoInput.addEventListener("change", (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    qrCode.update({
+                        image: reader.result
+                    });
+                    clearLogoBtn.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        clearLogoBtn.addEventListener("click", () => {
+            logoInput.value = "";
+            qrCode.update({ image: "" });
+            clearLogoBtn.classList.add('hidden');
+        });
+
+        // Event Listeners para actualización en tiempo real
+        [urlInput, dotsType, cornersType].forEach(el => {
+            el.addEventListener("input", updateQR);
+        });
+        
+        [colorDots, colorBg, colorCorners, colorCornersDot].forEach(el => {
+            el.addEventListener("input", updateQR);
+        });
+
+        // Descargar
+        downloadBtn.addEventListener("click", () => {
+            qrCode.download({ 
+                name: "fm-web-qr", 
+                extension: fileFormat.value 
+            });
+        });
+
+        // Inicializar al cargar la página
+        window.onload = () => {
+            qrCode = new QRCodeStyling(options);
+            qrCode.append(document.getElementById("canvas"));
+        };
+
+    </script>
+</body>
+</html>
